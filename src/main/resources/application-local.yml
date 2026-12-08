@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:loyaltydb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+  batch:
+    jdbc:
+      initialize-schema: embedded
+  h2:
+    console:
+      enabled: false

@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/loyaltydb}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME:loyalty}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  flyway:
+    locations: classpath:db/migration,classpath:db/postgresql
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  batch:
+    jdbc:
+      initialize-schema: never
+
+loyalty:
+  report:
+    output-dir: ${REPORT_OUTPUT_DIR:/tmp/reports}
+    s3:
+      enabled: ${REPORT_S3_ENABLED:true}
+      bucket: ${REPORT_S3_BUCKET:}
+      prefix: ${REPORT_S3_PREFIX:loyalty-reports}
+      region: ${AWS_REGION:ap-northeast-1}

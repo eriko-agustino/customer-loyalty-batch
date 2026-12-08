@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: loyalty-postgres
+    environment:
+      POSTGRES_DB: loyaltydb
+      POSTGRES_USER: loyalty
+      POSTGRES_PASSWORD: loyalty_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - loyalty_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loyalty -d loyaltydb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  loyalty-batch:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/loyaltydb
+      DB_USERNAME: loyalty
+      DB_PASSWORD: loyalty_secret
+      REPORT_S3_ENABLED: "false"
+      REPORT_OUTPUT_DIR: /tmp/reports
+    command:
+      - "--spring.batch.job.enabled=true"
+      - "--spring.batch.job.name=pointCalculationJob"
+
+volumes:
+  loyalty_pg_data:

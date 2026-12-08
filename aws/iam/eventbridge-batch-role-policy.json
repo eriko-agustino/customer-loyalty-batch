@@ -1,0 +1,16 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowEventBridgeSubmitBatchJob",
+      "Effect": "Allow",
+      "Action": [
+        "batch:SubmitJob"
+      ],
+      "Resource": [
+        "arn:aws:batch:<AWS_REGION>:<AWS_ACCOUNT_ID>:job-definition/customer-loyalty-batch-job:*",
+        "arn:aws:batch:<AWS_REGION>:<AWS_ACCOUNT_ID>:job-queue/customer-loyalty-job-queue"
+      ]
+    }
+  ]
+}

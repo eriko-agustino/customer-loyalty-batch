@@ -1,0 +1,56 @@
+{
+  "jobDefinitionName": "customer-loyalty-batch-job",
+  "type": "container",
+  "platformCapabilities": ["FARGATE"],
+  "containerProperties": {
+    "image": "<AWS_ACCOUNT_ID>.dkr.ecr.<AWS_REGION>.amazonaws.com/customer-loyalty:<IMAGE_TAG>",
+    "resourceRequirements": [
+      { "type": "VCPU", "value": "1" },
+      { "type": "MEMORY", "value": "2048" }
+    ],
+    "executionRoleArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/LoyaltyBatchExecutionRole",
+    "jobRoleArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/LoyaltyBatchJobRole",
+    "networkConfiguration": {
+      "assignPublicIp": "DISABLED"
+    },
+    "fargatePlatformConfiguration": {
+      "platformVersion": "LATEST"
+    },
+    "environment": [
+      { "name": "SPRING_PROFILES_ACTIVE", "value": "prod" },
+      { "name": "DB_URL", "value": "jdbc:postgresql://<RDS_ENDPOINT>:5432/loyaltydb" },
+      { "name": "REPORT_S3_ENABLED", "value": "true" },
+      { "name": "REPORT_S3_BUCKET", "value": "<S3_REPORT_BUCKET>" },
+      { "name": "REPORT_S3_PREFIX", "value": "loyalty-reports" },
+      { "name": "AWS_REGION", "value": "<AWS_REGION>" }
+    ],
+    "secrets": [
+      {
+        "name": "DB_USERNAME",
+        "valueFrom": "arn:aws:secretsmanager:<AWS_REGION>:<AWS_ACCOUNT_ID>:secret:<RDS_SECRET_ARN>:username::"
+      },
+      {
+        "name": "DB_PASSWORD",
+        "valueFrom": "arn:aws:secretsmanager:<AWS_REGION>:<AWS_ACCOUNT_ID>:secret:<RDS_SECRET_ARN>:password::"
+      }
+    ],
+    "command": [
+      "--spring.batch.job.enabled=true",
+      "--spring.batch.job.name=pointCalculationJob"
+    ],
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/aws/batch/customer-loyalty",
+        "awslogs-region": "<AWS_REGION>",
+        "awslogs-stream-prefix": "loyalty-batch"
+      }
+    }
+  },
+  "retryStrategy": {
+    "attempts": 2
+  },
+  "timeout": {
+    "attemptDurationSeconds": 1800
+  }
+}
